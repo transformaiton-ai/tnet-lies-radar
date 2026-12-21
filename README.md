@@ -7,8 +7,8 @@
 ![Model scorecard](assets/05-scorecard.png)
 ![Report](assets/06-report.png)
 ![Demo](assets/demo.gif)
-<!-- Feature images/GIF: capture from the real studio before the page is
-     final — see assets/README.md. ALO in every picture. -->
+<!-- Feature images/GIF captured from the real studio on a demo
+     interview — see assets/README.md. ALO in every picture. -->
 
 **Upload an interview video. ALO measures the face, the voice and the
 words — pitch vs baseline, pauses, repetitions, detail richness — and
