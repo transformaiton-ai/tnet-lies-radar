@@ -1,12 +1,14 @@
-# Assets (to capture before GitHub v1 page is final)
+# Assets — real studio captures
 
-Per the TNet GitHub page rule, add here before/after Royal's test:
-- 01-upload.png — upload screen with ALO
-- 02-player.png — player with overlays + right rail
-- 03-waveform.png — waveform, quiet intervals, markers
-- 04-closeup.png — freeze/slow close-up with measurement
+Captured Dec 21, 2026 from the actual tool running locally on a demo
+interview (ALO as the demo guest, bundled demo transcript, real local
+analysis: pitch, pauses, repetitions, cue load). Face-track points and
+the model scorecard in the demo are seeded demo data, labelled "demo"
+in-product.
+- 01-upload.png — upload screen with ALO + library
+- 02-player.png — player with overlays + right rail (Pitch jump)
+- 03-waveform.png — waveform, quiet intervals, markers, close-ups
+- 04-closeup.png — freeze close-up with measurement overlay
 - 05-scorecard.png — model picker + CBCA scorecard
-- 06-report.png — report with disclaimer watermark
-- demo.gif — real tool in action (record the studio)
-Brand imagery: ALO in every picture, Transformaiton logo placed
-naturally, one funny irrelevant hidden background gag, realistic style.
+- 06-report.png — report with INCONCLUSIVE watermark
+- demo.gif — real player in action (observation rail updating)
