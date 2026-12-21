@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TNet Lies Radar — Transformaiton.net</title>
+<link rel="stylesheet" href="/studio/style.css"></head>
+<body>
+<header>
+  <div class="brand"><img src="/studio/transformaiton-logo.png" alt="Transformaiton"
+    onerror="this.style.display='none'">
+    <span class="logo-wave">∿</span><strong>Lies Radar</strong>
+    <span class="tag">transformaiton.net · Your AI Advisor is waiting for you</span></div>
+  <div class="verdict-pill">TRUTHFULNESS <b id="verdict">● Inconclusive</b></div>
+</header>
+
+<section id="upload-panel">
+  <h1>Upload an interview video</h1>
+  <p>ALO measures the face, the voice and the words — pitch vs baseline,
+  pauses, repetitions, detail richness — and your own Claude / GPT / Gemini
+  explains every cue. The video never leaves this computer.</p>
+  <div id="drop">Drop a video here (MP4 / MOV / WebM) or
+    <label class="btn">choose a file<input id="file" type="file"
+      accept="video/*" hidden></label></div>
+  <details><summary>No transcription engine? Paste a transcript (optional)</summary>
+    <textarea id="transcript" rows="4" placeholder="Paste the words spoken, fillers included (um, uh...). Timings will be approximate."></textarea></details>
+  <label class="qend">Question ends at second (optional, for response latency)
+    <input id="question-end" type="number" min="0" step="0.1"></label>
+  <button id="analyze" class="btn primary" disabled>Analyze locally</button>
+  <p id="status"></p>
+  <h2>Library</h2><ul id="library"></ul>
+  <p class="demo-note">No video handy? Record yourself answering one hard
+  question for 45 seconds — that is the best demo. See examples/README.md.</p>
+</section>
+
+<section id="player-panel" hidden>
+  <div class="stage">
+    <div class="video-wrap">
+      <video id="video" controls playsinline></video>
+      <canvas id="overlay"></canvas>
+      <div class="badge" id="speaker-badge">GUEST SPEAKING</div>
+      <div class="subtitle" id="subtitle"></div>
+    </div>
+    <aside class="rail">
+      <div class="rail-block"><h3 id="obs-kicker">OBSERVATION</h3>
+        <h2 id="obs-title">Press play</h2><p id="obs-detail"></p>
+        <div class="meaning"><h4>POSSIBLE MEANING</h4><p id="obs-meaning"></p>
+        <p class="caveat" id="obs-caveat"></p></div>
+        <div class="metric" id="obs-metric"></div></div>
+      <div class="rail-block"><h3>VOICE PITCH <span>Speaker baseline</span></h3>
+        <div class="pitch"><span id="pitch-now">—</span> Hz
+          <b id="pitch-pct"></b><small id="pitch-base"></small></div></div>
+      <div class="rail-block"><h3>FACE TRACKING <span>Optical flow</span></h3>
+        <div id="face-info">—</div></div>
+      <div class="rail-block score"><h3>CUE LOAD</h3>
+        <div id="cue-load">—</div>
+        <details><summary>How this score works</summary>
+          <div id="score-breakdown"></div></details></div>
+    </aside>
+  </div>
+  <div class="timeline">
+    <div class="tl-head"><span>Answer audio</span>
+      <span class="quiet-key">■ Quiet intervals (below −40 dBFS, ≥ 0.25 s)</span>
+      <span id="closeups"></span>
+      <span id="clock">00:00.00</span></div>
+    <canvas id="wave"></canvas>
+  </div>
+  <p class="short-disclaimer" id="short-disclaimer"></p>
+  <div class="notes" id="notes"></div>
+
+  <section class="model-panel">
+    <h2>Ask your model</h2>
+    <p>The digest (transcript + measurements, never the video) goes to the
+    model on <b>your</b> plan. Copy it, paste it into your model, paste the
+    reply back. Compare two models side by side.</p>
+    <label>Model
+      <select id="model"><option value="claude">Claude</option>
+      <option value="gpt">GPT</option><option value="gemini">Gemini</option>
+      </select></label>
+    <button id="get-digest" class="btn">Build digest</button>
+    <button id="copy-digest" class="btn" disabled>Copy digest</button>
+    <textarea id="digest" rows="8" readonly placeholder="Digest appears here"></textarea>
+    <textarea id="reply" rows="6" placeholder="Paste the model's JSON reply here"></textarea>
+    <button id="import-reply" class="btn primary">Import reply</button>
+    <div id="scorecards"></div>
+  </section>
+
+  <p><a id="report-link" class="btn" target="_blank">Export report (HTML / print to PDF)</a>
+     <button id="back" class="btn">← Library</button></p>
+  <div class="disclaimer" id="disclaimer"></div>
+  <div class="myths" id="myths"></div>
+</section>
+<script src="/studio/app.js"></script>
+</body></html>
