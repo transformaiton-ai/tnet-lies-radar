@@ -1,0 +1,5 @@
+# Optional engines — the core tool runs on the standard library + ffmpeg.
+# Install with: python3 scripts/setup.py --install
+faster-whisper>=1.0   # MIT — transcription with word timestamps
+librosa>=0.10         # ISC — pYIN pitch
+mediapipe>=0.10       # Apache-2.0 — face landmarks/blendshapes
