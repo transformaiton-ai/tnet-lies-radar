@@ -13,6 +13,8 @@ published effect sizes (DePaulo et al. 2003; latency: Sporer & Schwandt):
 | repetition | 0.21 | repeated words/phrases per minute (4/min saturates) |
 | pitch | 0.21 | pitch excursions ≥25% over baseline per minute (3/min saturates) |
 | latency | 0.18 | long pauses/min, or response latency if marked |
+| body_language | 0.10 | Ekman-category body cues/min (6/min saturates) — deliberately low: no meta-analysis supports these at DePaulo levels; a ceiling, not an effect size |
+| contradiction | 0.12 | words-vs-body conflicts/min (3/min saturates) — same caveat |
 
 Missing components are skipped and weights renormalised; the studio and
 report list exactly which components were used. Bands: <0.33 Low,
