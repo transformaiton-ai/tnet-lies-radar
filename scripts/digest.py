@@ -1,10 +1,11 @@
-"""Build the model digest + ready-to-paste prompt, and import the reply.
+"""Build the model digest prompt, and import/merge the model's reply.
 
-No API key: the customer pastes the prompt into their own Claude / GPT /
-Gemini (their plan), or their LLM in Claude Code / Codex / Gemini CLI reads
-the digest file directly. The model returns structured JSON; import it with
---import. Compare-two: build digests for two models, import both replies,
-the studio shows them side by side.
+Since v1.1 the normal path is model_runner.py: the tool itself spawns the
+customer's Claude Code / Codex / Gemini CLI headless, inside the tool, on
+their own plan — no API key, no copy-paste. This module builds the digest
+(transcript + measurements + observations + CBCA/RM rubric) and parses the
+JSON reply (stripping any "% chance of lying"). The CLI below keeps the
+copy-paste flow as an advanced fallback.
 """
 import argparse
 import json
@@ -16,9 +17,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cues  # noqa: E402
 
 MODELS = {
-    "claude": "Claude (claude.ai or Claude Code, your plan)",
-    "gpt": "GPT (ChatGPT or Codex, your plan)",
-    "gemini": "Gemini (gemini.google.com or Gemini CLI, your plan)",
+    "claude": "Claude Code (your plan)",
+    "gpt": "Codex / GPT (your plan)",
+    "gemini": "Gemini CLI (your plan)",
 }
 
 RUBRIC = """Score the verbal content with the CBCA / Reality-Monitoring rubric.

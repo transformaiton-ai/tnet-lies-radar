@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import analyze as analyzer  # noqa: E402
 import digest as digester  # noqa: E402
+import model_runner  # noqa: E402
 import report as reporter  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,6 +63,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_file(os.path.join(ROOT, "studio", "index.html"))
         if path.startswith("/studio/"):
             return self.send_file(os.path.join(ROOT, path.lstrip("/")))
+        if path == "/api/models":
+            return self.send_json({"models": model_runner.detect(),
+                                   "version": model_runner.VERSION})
         if path == "/api/library":
             items = []
             if os.path.isdir(ANALYSES):
@@ -126,6 +130,27 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"error": str(exc)}, 400)
             except Exception as exc:
                 return self.send_json({"error": f"Analysis failed: {exc}"}, 500)
+        if path == "/api/analyze-with-ai":
+            # v1.1: the model runs INSIDE the tool — spawn the customer's
+            # own Claude Code / Codex / Gemini CLI headless, one click.
+            req = json.loads(self.body() or b"{}")
+            p = self.analysis_path(req["id"])
+            a = json.load(open(p, encoding="utf-8"))
+            keys = req.get("models") or []
+            if not keys:
+                return self.send_json(
+                    {"error": "Pick a model first — tick Claude Code, "
+                              "Codex or Gemini above."}, 400)
+            a, errors = model_runner.run_models(a, keys)
+            json.dump(a, open(p, "w", encoding="utf-8"), indent=1)
+            if errors and len(errors) == len(keys[:2]):
+                first = next(iter(errors.values()))
+                return self.send_json(
+                    {"error": first["error"],
+                     "raw_reply": first.get("raw_reply"),
+                     "errors": errors}, 400)
+            a["model_errors"] = errors
+            return self.send_json(a)
         if path == "/api/digest":
             req = json.loads(self.body() or b"{}")
             a = json.load(open(self.analysis_path(req["id"]), encoding="utf-8"))
