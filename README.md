@@ -1,5 +1,9 @@
 # TNet Lies Radar
 
+**v1.1 — the AI analysis now happens inside the tool.** One click on
+"Analyze with AI" and Lies Radar runs the Claude Code / Codex / Gemini
+CLI already installed on your computer, on your own plan. No copy-paste.
+
 ![Upload](assets/01-upload.png)
 ![Player with overlays](assets/02-player.png)
 ![Waveform and markers](assets/03-waveform.png)
@@ -28,9 +32,13 @@ No API key. The video never leaves your machine — only a compact digest
 - **Plays it back like a scope**: face-tracking overlays, right-rail
   observation + "possible meaning" + caveat, waveform with quiet
   intervals and markers, freeze-frame / slow-motion close-ups.
-- **Asks your model**: pick Claude, GPT or Gemini — or compare two.
-  The model scores the verbal content (CBCA / Reality Monitoring) with
+- **Analyzes with AI, inside the tool**: Lies Radar detects the
+  Claude Code / Codex / Gemini CLI installed on your computer and runs
+  it for you on one click — on your own plan, no API key, nothing to
+  copy or paste. Tick two models to compare them side by side. The
+  model scores the verbal content (CBCA / Reality Monitoring) with
   quoted evidence and explains what else could cause each cue.
+  (Copy-paste remains under "Advanced" as a fallback.)
 - **Scores cue load** (Low / Moderate / Elevated) from published effect
   sizes, formula shown in-product. Verdict is always
   **Truthfulness: Inconclusive**. Never a percentage chance of lying.
@@ -83,7 +91,8 @@ Command line, if you prefer:
 
 ```bash
 python3 scripts/analyze.py interview.mp4 --question-end 12.5
-python3 scripts/digest.py ~/.tnet-lies-radar/analyses/latest/analysis.json --model claude --compare gpt
+# in the studio: tick your model(s), press "Analyze with AI" — done.
+python3 scripts/digest.py ~/.tnet-lies-radar/analyses/latest/analysis.json --model claude  # advanced fallback only
 python3 scripts/report.py ~/.tnet-lies-radar/analyses/latest/analysis.json
 ```
 
