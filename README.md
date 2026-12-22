@@ -1,5 +1,11 @@
 # TNet Lies Radar
 
+**v1.2 — body language (Ekman categories) + words-vs-body
+contradictions.** Partial shrugs, head shake/nod against the words,
+nose/face touching, physical distancing, intense eye contact, eye
+flutters and swallowing (proxy) — measured locally, weighted low,
+every cue paired with its caveat. Verdict still always Inconclusive.
+
 **v1.1 — the AI analysis now happens inside the tool.** One click on
 "Analyze with AI" and Lies Radar runs the Claude Code / Codex / Gemini
 CLI already installed on your computer, on your own plan. No copy-paste.
@@ -29,6 +35,18 @@ No API key. The video never leaves your machine — only a compact digest
   with word timestamps (fillers kept), librosa pYIN pitch vs the
   speaker's own baseline, pauses/quiet intervals, MediaPipe face
   landmarks (brow raises, blink, head tilt/lens angle, mouth).
+- **Watches the body (v1.2, Ekman / "Lie to Me" categories)** with
+  MediaPipe Pose landmarks: partial shrugs (one shoulder lifts),
+  contradictory head movements (shaking "no" while saying "yes",
+  nodding through a denial), nose/face touching, physical distancing
+  (lean back, torso turn, arms crossed — proxies; an object barrier
+  cannot be detected and is never claimed), unusual eye contact
+  (long unblinking stare), eye flutters and swallowing (labelled
+  proxy). A contradiction engine aligns body cues with the transcript
+  — what was said vs what the body did — including cues that fire
+  right after the question. Ekman's claims are contested, so body
+  cues are weighted low and every observation carries its caveat
+  (see docs/science.md). Models download in setup, never in-app.
 - **Plays it back like a scope**: face-tracking overlays, right-rail
   observation + "possible meaning" + caveat, waveform with quiet
   intervals and markers, freeze-frame / slow-motion close-ups.
