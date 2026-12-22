@@ -69,20 +69,30 @@
   <div class="notes" id="notes"></div>
 
   <section class="model-panel">
-    <h2>Ask your model</h2>
-    <p>The digest (transcript + measurements, never the video) goes to the
-    model on <b>your</b> plan. Copy it, paste it into your model, paste the
-    reply back. Compare two models side by side.</p>
-    <label>Model
-      <select id="model"><option value="claude">Claude</option>
-      <option value="gpt">GPT</option><option value="gemini">Gemini</option>
-      </select></label>
-    <button id="get-digest" class="btn">Build digest</button>
-    <button id="copy-digest" class="btn" disabled>Copy digest</button>
-    <textarea id="digest" rows="8" readonly placeholder="Digest appears here"></textarea>
-    <textarea id="reply" rows="6" placeholder="Paste the model's JSON reply here"></textarea>
-    <button id="import-reply" class="btn primary">Import reply</button>
+    <h2>Analyze with AI — inside Lies Radar</h2>
+    <p>One click. Lies Radar runs the AI already installed on this
+    computer — Claude Code, Codex or Gemini CLI — on <b>your</b> plan,
+    right here in the tool. Only the transcript + measurements go to the
+    model, never the video. Tick two to compare them side by side.</p>
+    <div id="model-picker">Looking for your AI tools…</div>
+    <button id="analyze-ai" class="btn primary">Analyze with AI</button>
+    <button id="refresh-models" class="btn">Refresh</button>
+    <p id="ai-status"></p>
+    <pre id="ai-raw" hidden></pre>
     <div id="scorecards"></div>
+    <details><summary>Advanced: copy-paste fallback</summary>
+      <p>No AI tool installed? Build the digest, paste it into any model
+      yourself, and paste the reply back.</p>
+      <label>Model
+        <select id="model"><option value="claude">Claude</option>
+        <option value="gpt">GPT</option><option value="gemini">Gemini</option>
+        </select></label>
+      <button id="get-digest" class="btn">Build digest</button>
+      <button id="copy-digest" class="btn" disabled>Copy digest</button>
+      <textarea id="digest" rows="8" readonly placeholder="Digest appears here"></textarea>
+      <textarea id="reply" rows="6" placeholder="Paste the model's JSON reply here"></textarea>
+      <button id="import-reply" class="btn primary">Import reply</button>
+    </details>
   </section>
 
   <p><a id="report-link" class="btn" target="_blank">Export report (HTML / print to PDF)</a>

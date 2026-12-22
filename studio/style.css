@@ -68,3 +68,7 @@ padding:1em;margin:1em 0}
 .scorecard td,.scorecard th{border:1px solid #173a30;padding:.4em .6em;
 text-align:left}
 @media(max-width:900px){.stage{grid-template-columns:1fr}}
+.model-choice{display:block;margin:.4em 0;font-weight:600}
+.model-choice small{display:block;font-weight:400;opacity:.75}
+.model-choice.missing{opacity:.65}
+#ai-raw{white-space:pre-wrap;max-height:16em;overflow:auto;background:rgba(0,0,0,.25);padding:.8em;border-radius:8px}

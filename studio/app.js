@@ -78,6 +78,7 @@ function show(a, id) {
   document.querySelectorAll("#closeups button").forEach(b =>
     b.onclick = () => closeUp(parseFloat(b.dataset.t)));
   renderScorecards();
+  loadModels();
   drawWave();
 }
 
@@ -188,6 +189,57 @@ function drawOverlay(t) {
   }
 }
 requestAnimationFrame(tick);
+
+async function loadModels() {
+  const box = $("model-picker");
+  try {
+    const d = await api("/api/models");
+    box.innerHTML = d.models.map(m => m.installed
+      ? `<label class="model-choice"><input type="checkbox"
+           class="model-check" value="${m.key}"> ${m.label}
+           <small>found on this computer ✓</small></label>`
+      : `<div class="model-choice missing">${m.label}
+           <small>not found — ${m.install_hint}</small></div>`).join("");
+    const first = box.querySelector(".model-check");
+    if (first) first.checked = true;
+    $("analyze-ai").disabled = !first;
+  } catch (err) { box.textContent = "Could not check for AI tools: " + err.message; }
+}
+$("refresh-models").onclick = loadModels;
+
+$("analyze-ai").onclick = async () => {
+  const keys = [...document.querySelectorAll(".model-check:checked")]
+    .map(c => c.value).slice(0, 2);
+  if (!keys.length) {
+    $("ai-status").textContent = "Tick a model first.";
+    return;
+  }
+  $("analyze-ai").disabled = true;
+  $("ai-raw").hidden = true;
+  $("ai-status").textContent =
+    "Your AI is reading the transcript and measurements… " +
+    "this can take a minute. Nothing to copy or paste.";
+  try {
+    const r = await fetch("/api/analyze-with-ai", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id: currentId, models: keys})});
+    const a = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      $("ai-status").textContent = a.error || "The AI step failed.";
+      if (a.raw_reply) {
+        $("ai-raw").textContent = a.raw_reply;
+        $("ai-raw").hidden = false;
+      }
+    } else {
+      show(a, currentId);
+      const errs = Object.values(a.model_errors || {});
+      $("ai-status").textContent = errs.length
+        ? "Done — one model failed: " + errs[0].error
+        : "Done. Scorecard below — verdict stays Inconclusive.";
+    }
+  } catch (err) { $("ai-status").textContent = "Error: " + err.message; }
+  $("analyze-ai").disabled = false;
+};
 
 $("get-digest").onclick = async () => {
   const d = await api("/api/digest", {method: "POST",
