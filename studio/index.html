@@ -16,9 +16,11 @@
 <section id="upload-panel">
   <div class="upload-head"><img class="alo-big" src="/studio/alo.png" alt="ALO the detective">
   <div><h1>Upload an interview video</h1>
-  <p>ALO measures the face, the voice and the words — pitch vs baseline,
-  pauses, repetitions, detail richness — and your own Claude / GPT / Gemini
-  explains every cue. The video never leaves this computer.</p></div></div>
+  <p>ALO measures the face, the voice, the words and now the body —
+  pitch vs baseline, pauses, repetitions, partial shrugs, head
+  shake/nod vs the words, face touching, distancing, eye contact —
+  and your own Claude / GPT / Gemini explains every cue. The video
+  never leaves this computer.</p></div></div>
   <div id="drop">Drop a video here (MP4 / MOV / WebM) or
     <label class="btn">choose a file<input id="file" type="file"
       accept="video/*" hidden></label></div>
@@ -50,8 +52,8 @@
       <div class="rail-block"><h3>VOICE PITCH <span>Speaker baseline</span></h3>
         <div class="pitch"><span id="pitch-now">—</span> Hz
           <b id="pitch-pct"></b><small id="pitch-base"></small></div></div>
-      <div class="rail-block"><h3>FACE TRACKING <span>Optical flow</span></h3>
-        <div id="face-info">—</div></div>
+      <div class="rail-block"><h3>FACE + BODY TRACKING <span>Landmarks</span></h3>
+        <div id="face-info">—</div><div id="body-info"></div></div>
       <div class="rail-block score"><h3>CUE LOAD</h3>
         <div id="cue-load">—</div>
         <details><summary>How this score works</summary>

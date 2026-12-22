@@ -73,6 +73,13 @@ function show(a, id) {
   $("face-info").textContent = a.face_track.length
     ? `${a.face_track.length} face frames tracked (landmarks only)`
     : "Face engine not installed — see notes below. Run scripts/setup.py --install";
+  const pose = a.pose_track || [];
+  const bodyObs = a.observations.filter(o => o.category);
+  $("body-info").textContent = pose.length
+    ? `${pose.length} body frames tracked · ${bodyObs.length} body-language ` +
+      `observations (Ekman categories, weighted low — stress cues, not proof)`
+    : "Body engine not installed — run scripts/setup.py --install " +
+      "(pose model downloads in setup, never in-app)";
   $("closeups").innerHTML = "CLOSE-UPS " + a.observations.slice(0, 9).map((o, i) =>
     `<button data-t="${o.start}" title="${o.title}">${String(i + 1).padStart(2, "0")}</button>`).join("");
   document.querySelectorAll("#closeups button").forEach(b =>
@@ -135,7 +142,9 @@ function tick() {
   const obs = [...current.observations].reverse().find(o => o.start <= t + 0.05);
   if (obs) {
     $("obs-kicker").textContent =
-      `OBSERVATION ${String(obs.id).padStart(2, "0")} · ${obs.start.toFixed(1)}s`;
+      `OBSERVATION ${String(obs.id).padStart(2, "0")} · ${obs.start.toFixed(1)}s` +
+      (obs.category ? ` · ${obs.category.toUpperCase()}` : "") +
+      (obs.contradiction ? " · WORDS VS BODY" : "");
     $("obs-title").textContent = obs.title;
     $("obs-detail").textContent = obs.detail;
     $("obs-meaning").textContent = obs.meaning;
@@ -152,13 +161,39 @@ function tick() {
   $("subtitle").textContent = words.slice(-9).map(w => w.word).join(" ");
   drawOverlay(t);
   if (!$("video").paused) drawWave();
-  requestAnimationFrame(tick);
+  function drawPose(ctx, c, t) {
+  // Shoulder / wrist / elbow markers + torso lines from pose landmarks
+  // (normalised 0..1 coordinates scaled to the player).
+  const p = nearest(current.pose_track || [], t);
+  if (!p || !p.landmarks) return;
+  const L = p.landmarks, X = n => L[n][0] * c.width, Y = n => L[n][1] * c.height;
+  const has = n => L[n] && (L[n][2] == null || L[n][2] >= 0.5);
+  ctx.strokeStyle = "rgba(79,174,148,.8)"; ctx.lineWidth = 2;
+  [["left_shoulder", "right_shoulder"], ["left_shoulder", "left_elbow"],
+   ["left_elbow", "left_wrist"], ["right_shoulder", "right_elbow"],
+   ["right_elbow", "right_wrist"], ["left_shoulder", "left_hip"],
+   ["right_shoulder", "right_hip"]].forEach(([a, b]) => {
+    if (!has(a) || !has(b)) return;
+    ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b));
+    ctx.stroke();
+  });
+  [["left_shoulder", "SHOULDER"], ["right_shoulder", ""],
+   ["left_wrist", "HAND"], ["right_wrist", ""]].forEach(([n, label]) => {
+    if (!has(n)) return;
+    ctx.strokeStyle = "#b7f04a";
+    ctx.beginPath(); ctx.arc(X(n), Y(n), 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#b7f04a"; ctx.font = "11px Inter, sans-serif";
+    if (label) ctx.fillText(label, X(n) + 10, Y(n) - 8);
+  });
+}
+requestAnimationFrame(tick);
 }
 
 function drawOverlay(t) {
   const c = $("overlay"), v = $("video");
   c.width = v.clientWidth; c.height = v.clientHeight;
   const ctx = c.getContext("2d");
+  drawPose(ctx, c, t);  // body markers under the face brackets
   const f = nearest(current.face_track, t);
   if (!f) return;
   // Corner brackets + lens-tilt / mouth labels (screenshot style).
