@@ -35,6 +35,11 @@ WEIGHTS = {
     "repetition": 0.21,     # measured: repeated words/phrases, restarts
     "pitch": 0.21,          # measured: pitch excursions vs baseline
     "latency": 0.18,        # measured: response latency / long pauses
+    # Body language (v1.2, Ekman categories): deliberately LOW weight.
+    # No meta-analysis supports these as deception cues at DePaulo
+    # levels; 0.10 is a ceiling, not an effect size (docs/science.md).
+    "body_language": 0.10,  # measured: shrug/touch/distancing/eyes...
+    "contradiction": 0.12,  # measured: words vs body conflicts
 }
 
 MYTHS = {
@@ -305,6 +310,17 @@ def measured_components(observations, metrics, pitch, duration):
         comp["vocal_tension"] = min(1.0, max(0.0, (cv - 0.12) / 0.25))
     if metrics:
         comp["uncertainty"] = min(1.0, metrics["hedge_phrases"] / max(minutes, 0.1) / 6.0)
+    # Body language (v1.2): only scored when body tracking actually ran
+    # (observations carry a category); ~6 body cues/min saturates.
+    body_types = {"partial_shrug", "contradictory_head", "face_touch",
+                  "distancing", "intense_eye_contact", "eye_flutter",
+                  "swallow_proxy"}
+    body = [o for o in observations if o["type"] in body_types
+            and not o.get("contradiction")]
+    contradictions = [o for o in observations if o.get("contradiction")]
+    if body or contradictions:
+        comp["body_language"] = min(1.0, (len(body) / minutes) / 6.0)
+        comp["contradiction"] = min(1.0, (len(contradictions) / minutes) / 3.0)
     return comp
 
 

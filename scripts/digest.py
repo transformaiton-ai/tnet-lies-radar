@@ -51,6 +51,9 @@ def build_digest(analysis):
         "- You are interpreting measurements, not detecting lies. Never "
         "output a percentage or probability of lying; it will be stripped.",
         "- For every observation, say what else could explain it.",
+        "- Body-language observations (Ekman categories, words-vs-body "
+        "contradictions) are contested stress cues, weighted low. "
+        "Never present them as evidence of lying.",
         "- End your summary with the inconclusive framing.",
         "",
         "TRANSCRIPT (word timings in the JSON below)",

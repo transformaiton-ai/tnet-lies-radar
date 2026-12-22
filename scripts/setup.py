@@ -4,7 +4,9 @@ Core tool runs on the Python standard library + ffmpeg. Optional engines
 improve measurement; each is free/open and downloads once:
   faster-whisper (MIT, ~500 MB 'small' model on first transcription)
   librosa (ISC, pYIN pitch)
-  mediapipe (Apache-2.0, ~10 MB face_landmarker.task model)
+  mediapipe (Apache-2.0, ~10 MB face_landmarker.task model +
+             ~6 MB pose_landmarker_lite.task for body language, v1.2)
+Models download HERE, in setup — never inside the app.
 """
 import os
 import shutil
@@ -17,6 +19,11 @@ STORE = os.path.expanduser(os.environ.get(
 FACE_MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/"
                   "face_landmarker/face_landmarker/float16/1/"
                   "face_landmarker.task")
+POSE_MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/"
+                  "pose_landmarker/pose_landmarker_lite/float16/1/"
+                  "pose_landmarker_lite.task")
+MODELS = [("face_landmarker.task", FACE_MODEL_URL, "~10 MB"),
+          ("pose_landmarker_lite.task", POSE_MODEL_URL, "~6 MB")]
 
 
 def check():
@@ -30,8 +37,10 @@ def check():
             print(f"{label}: installed")
         except ImportError:
             print(f"{label}: not installed (optional, graceful fallback)")
-    model = os.path.join(STORE, "models", "face_landmarker.task")
-    print("Face model:", model if os.path.exists(model) else "not downloaded")
+    for name, _url, _size in MODELS:
+        model = os.path.join(STORE, "models", name)
+        print(f"Model {name}:",
+              model if os.path.exists(model) else "not downloaded")
 
 
 def install():
@@ -39,11 +48,12 @@ def install():
     print("Installing optional engines:", ", ".join(pkgs))
     subprocess.run([sys.executable, "-m", "pip", "install", *pkgs],
                    check=False)
-    model = os.path.join(STORE, "models", "face_landmarker.task")
-    os.makedirs(os.path.dirname(model), exist_ok=True)
-    if not os.path.exists(model):
-        print("Downloading MediaPipe face model (~10 MB, Apache-2.0)...")
-        urllib.request.urlretrieve(FACE_MODEL_URL, model)
+    os.makedirs(os.path.join(STORE, "models"), exist_ok=True)
+    for name, url, size in MODELS:
+        model = os.path.join(STORE, "models", name)
+        if not os.path.exists(model):
+            print(f"Downloading MediaPipe {name} ({size}, Apache-2.0)...")
+            urllib.request.urlretrieve(url, model)
     print("Done. Whisper 'small' (~500 MB) downloads on first transcription.")
 
 

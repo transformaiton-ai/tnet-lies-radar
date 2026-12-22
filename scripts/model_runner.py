@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import digest as digester  # noqa: E402
 
-VERSION = "1.1"
+VERSION = "1.2"
 DEFAULT_TIMEOUT = 300  # seconds; models can be slow on a long transcript
 
 CLIS = {

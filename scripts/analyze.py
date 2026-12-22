@@ -7,6 +7,11 @@ observations, cue load. Engines are optional with graceful fallback:
   pitch tracker runs (less accurate, clearly labelled).
 - MediaPipe Face Landmarker (Apache-2.0) for face metrics; without it,
   face observations are skipped with a plain message.
+- MediaPipe Pose Landmarker (Apache-2.0) for body language (v1.2 Ekman
+  categories: partial shrug, face touch, distancing, head nod/shake,
+  eye contact/flutter, swallow proxy) + words-vs-body contradictions;
+  without it, body observations are skipped with a plain message.
+  Models download in scripts/setup.py only — never in-app.
 
 Video never leaves the computer. Output: analysis JSON in the store.
 """
@@ -20,6 +25,7 @@ import sys
 import wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import body  # noqa: E402
 import cues  # noqa: E402
 
 STORE = os.path.expanduser(os.environ.get(
@@ -200,11 +206,23 @@ def face_mediapipe(video, model_path, fps=5):
                     continue
                 shapes = {c.category_name: c.score
                           for c in result.face_blendshapes[0]}
-                roll = None
+                roll = yaw = pitch = None
                 if result.facial_transformation_matrixes:
                     m = result.facial_transformation_matrixes[0]
-                    # roll from rotation matrix first row
+                    # roll/yaw/pitch from the rotation matrix
                     roll = round(math.degrees(math.atan2(m[1][0], m[0][0])), 1)
+                    yaw = round(math.degrees(math.atan2(-m[2][0], m[0][0])), 1)
+                    pitch = round(math.degrees(math.atan2(m[2][1], m[2][2])), 1)
+                # gaze centredness: 1 = looking straight ahead, from the
+                # eyeLook blendshapes (proxy, labelled as such in docs)
+                look = max(shapes.get("eyeLookInLeft", 0),
+                           shapes.get("eyeLookOutLeft", 0),
+                           shapes.get("eyeLookInRight", 0),
+                           shapes.get("eyeLookOutRight", 0),
+                           shapes.get("eyeLookUpLeft", 0),
+                           shapes.get("eyeLookDownLeft", 0),
+                           shapes.get("eyeLookUpRight", 0),
+                           shapes.get("eyeLookDownRight", 0))
                 track.append({
                     "t": round(idx / fps, 2),
                     "brow": round(max(shapes.get("browInnerUp", 0),
@@ -213,7 +231,55 @@ def face_mediapipe(video, model_path, fps=5):
                     "blink": round(max(shapes.get("eyeBlinkLeft", 0),
                                        shapes.get("eyeBlinkRight", 0)), 3),
                     "mouth": round(shapes.get("jawOpen", 0), 3),
-                    "roll_deg": roll,
+                    "jaw": round(shapes.get("jawOpen", 0), 3),
+                    "gaze_center": round(max(0.0, 1.0 - look), 3),
+                    "roll_deg": roll, "yaw_deg": yaw, "pitch_deg": pitch,
+                })
+    return track
+
+
+# MediaPipe Pose landmark indices we keep (33 total; body.py uses these).
+POSE_LANDMARKS = {
+    0: "nose", 2: "left_eye", 5: "right_eye", 7: "left_ear",
+    8: "right_ear", 9: "mouth_left", 10: "mouth_right",
+    11: "left_shoulder", 12: "right_shoulder", 13: "left_elbow",
+    14: "right_elbow", 15: "left_wrist", 16: "right_wrist",
+    23: "left_hip", 24: "right_hip",
+}
+
+
+def pose_mediapipe(video, model_path, fps=5):
+    """MediaPipe Pose Landmarker -> [{t, landmarks:{name:[x,y,vis]}}].
+    Raises ImportError/FileNotFoundError when unavailable."""
+    import mediapipe as mp  # optional
+    from mediapipe.tasks import python as mp_python
+    from mediapipe.tasks.python import vision
+    if not os.path.exists(model_path):
+        raise FileNotFoundError(model_path)
+    options = vision.PoseLandmarkerOptions(
+        base_options=mp_python.BaseOptions(model_asset_path=model_path),
+        running_mode=vision.RunningMode.VIDEO, num_poses=1)
+    track = []
+    with vision.PoseLandmarker.create_from_options(options) as landmarker:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            run(["ffmpeg", "-y", "-v", "error", "-i", video, "-vf",
+                 f"fps={fps},scale=640:-1", os.path.join(tmp, "f%06d.png")])
+            frames = sorted(os.listdir(tmp))
+            for idx, name in enumerate(frames):
+                img = mp.Image.create_from_file(os.path.join(tmp, name))
+                result = landmarker.detect_for_video(
+                    img, int(idx * 1000 / fps))
+                if not result.pose_landmarks:
+                    continue
+                lm = result.pose_landmarks[0]
+                track.append({
+                    "t": round(idx / fps, 2),
+                    "landmarks": {
+                        label: [round(lm[i].x, 3), round(lm[i].y, 3),
+                                round(getattr(lm[i], "visibility", 1) or 0, 3)]
+                        for i, label in POSE_LANDMARKS.items()
+                        if i < len(lm)},
                 })
     return track
 
@@ -280,6 +346,25 @@ def analyze(video, transcript_path=None, question_end=None, out_id=None,
     except Exception as exc:
         notes.append(f"Face analysis failed ({exc}); skipped.")
 
+    # Body (v1.2 Ekman categories; pose model from setup, never in-app)
+    pose_track = []
+    pose_model = os.path.join(STORE, "models", "pose_landmarker_lite.task")
+    try:
+        pose_track = pose_mediapipe(video, pose_model)
+        notes.append("Body measured with MediaPipe Pose Landmarker "
+                     "(landmarks only, no identification). Body cues "
+                     "are weighted low — see docs/science.md.")
+    except ImportError:
+        notes.append("MediaPipe not installed: body-language "
+                     "observations skipped. Run scripts/setup.py "
+                     "--install to enable them.")
+    except FileNotFoundError:
+        notes.append("MediaPipe pose model missing: body-language "
+                     "observations skipped. Run scripts/setup.py "
+                     "--install to download it in setup (never in-app).")
+    except Exception as exc:
+        notes.append(f"Body analysis failed ({exc}); skipped.")
+
     observations = []
     observations += cues.transcript_observations(words)
     observations += cues.pause_observations(quiet)
@@ -287,6 +372,10 @@ def analyze(video, transcript_path=None, question_end=None, out_id=None,
         observations += cues.pitch_observations(pitch_track,
                                                 pitch["baseline_hz"])
     observations += cues.face_observations(face_track)
+    body_obs = body.body_observations(pose_track, face_track)
+    observations += body_obs
+    observations += body.contradiction_observations(
+        words, body_obs, question_end=question_end)
     observations.sort(key=lambda o: o["start"])
     for i, o in enumerate(observations, 1):
         o["id"] = i
@@ -323,6 +412,8 @@ def analyze(video, transcript_path=None, question_end=None, out_id=None,
         "peak_bucket_seconds": 0.1,
         "quiet_intervals": quiet,
         "face_track": face_track,
+        "pose_track": pose_track,
+        "body_categories": body.CATEGORIES,
         "observations": observations,
         "response_latency_seconds": latency,
         "myths": cues.MYTHS,
