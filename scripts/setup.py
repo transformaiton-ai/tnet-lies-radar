@@ -44,7 +44,9 @@ def check():
 
 
 def install():
-    pkgs = ["faster-whisper", "librosa", "mediapipe"]
+    # av 19 removed an argument faster-whisper 1.2 still passes, which
+    # makes every transcription fail.
+    pkgs = ["faster-whisper", "av<19", "librosa", "mediapipe"]
     print("Installing optional engines:", ", ".join(pkgs))
     subprocess.run([sys.executable, "-m", "pip", "install", *pkgs],
                    check=False)

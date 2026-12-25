@@ -84,12 +84,12 @@ python3 scripts/setup.py --install  # optional engines + face model
 ### Desktop app (recommended)
 
 Lies Radar is a desktop app — it opens in its own window, not in
-your browser. One-time setup (needs Node.js):
+your browser. One-time setup (needs Node.js 22.12 or newer):
 
 ```bash
 cd app
-npm install     # fetches Electron once
-npm start       # opens the Lies Radar window
+npm install     # one-time setup
+npm start       # opens the Lies Radar window (first run downloads Electron)
 ```
 
 The app runs the Python engine hidden behind the window; you never
