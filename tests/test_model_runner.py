@@ -42,6 +42,36 @@ def analysis():
     }
 
 
+HEBREW = "\u05d4\u05d9\u05d9\u05ea\u05d9 \u05d1\u05d1\u05d9\u05ea"  # "I was at home"
+
+# Stands in for a model CLI: reads the prompt on stdin, and quotes the
+# Hebrew line back as evidence only if it arrived intact as UTF-8.
+FAKE_CLI = """import json, sys
+prompt = sys.stdin.buffer.read().decode("utf-8")
+reply = json.loads(%r)
+if %r in prompt:
+    reply["cbca"]["logical_structure"]["evidence"] = %r
+sys.stdout.buffer.write(json.dumps(reply, ensure_ascii=False).encode("utf-8"))
+""" % (json.dumps(CANNED), HEBREW, HEBREW)
+
+
+def write_fake_cli(folder):
+    """A real executable for this OS: .cmd on Windows, sh elsewhere."""
+    script = os.path.join(folder, "fake_cli.py")
+    with open(script, "w", encoding="utf-8") as f:
+        f.write(FAKE_CLI)
+    if os.name == "nt":
+        exe = os.path.join(folder, "claude.cmd")
+        body = f'@"{sys.executable}" "{script}"\n'
+    else:
+        exe = os.path.join(folder, "claude")
+        body = f'#!/bin/sh\nexec "{sys.executable}" "{script}"\n'
+    with open(exe, "w") as f:
+        f.write(body)
+    os.chmod(exe, os.stat(exe).st_mode | stat.S_IEXEC)
+    return exe
+
+
 def fake_which(installed=("claude",)):
     return lambda exe: f"/fake/bin/{exe}" if exe in installed else None
 
@@ -71,7 +101,7 @@ class TestRunModel(unittest.TestCase):
     def test_spawn_parse_merge_and_strip_lie_percent(self):
         calls = []
 
-        def runner(cmd, input, capture_output, text, timeout):
+        def runner(cmd, input, **kw):
             calls.append((cmd, input))
             return FakeProc(stdout=json.dumps(CANNED))
 
@@ -92,15 +122,21 @@ class TestRunModel(unittest.TestCase):
 
     def test_real_fake_executable_end_to_end(self):
         with tempfile.TemporaryDirectory() as td:
-            exe = os.path.join(td, "claude")
-            with open(exe, "w") as f:
-                f.write("#!/bin/sh\ncat > /dev/null\ncat <<'JSON'\n"
-                        + json.dumps(CANNED) + "\nJSON\n")
-            os.chmod(exe, os.stat(exe).st_mode | stat.S_IEXEC)
+            exe = write_fake_cli(td)
             a = model_runner.run_model(
                 analysis(), "claude",
                 which=lambda name: exe if name == "claude" else None)
             self.assertEqual(a["scorecards"][0]["model"], "claude")
+
+    def test_hebrew_transcript_round_trips(self):
+        with tempfile.TemporaryDirectory() as td:
+            exe = write_fake_cli(td)
+            a = analysis()
+            a["transcript"] = HEBREW
+            a = model_runner.run_model(a, "claude", which=lambda name: exe)
+            card = a["scorecards"][0]
+            self.assertEqual(card["cbca"]["logical_structure"]["evidence"],
+                             HEBREW)
 
     def test_not_installed_plain_error(self):
         with self.assertRaises(model_runner.ModelError) as ctx:

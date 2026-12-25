@@ -93,8 +93,11 @@ def build_command(model_key, exe_path):
 
 def _spawn(model_key, exe_path, prompt, timeout, runner):
     try:
+        # UTF-8 explicitly: Windows would otherwise use its legacy code
+        # page, which cannot carry Hebrew and other non-Latin transcripts.
         proc = runner(build_command(model_key, exe_path), input=prompt,
-                      capture_output=True, text=True, timeout=timeout)
+                      capture_output=True, encoding="utf-8",
+                      errors="replace", timeout=timeout)
     except FileNotFoundError:
         raise ModelError(
             f"{CLIS[model_key]['label']} was not found on this computer. "
